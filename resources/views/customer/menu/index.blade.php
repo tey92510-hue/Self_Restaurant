@@ -212,9 +212,7 @@
                             Thưởng thức hương vị đặc biệt của nhà hàng.
                         </p>
 
-                        <a href="#menu-section" class="btn btn-light fw-bold align-self-start">
-                            XEM THỰC ĐƠN
-                        </a>
+                       
 
                     </div>
 
@@ -347,11 +345,7 @@
                                 {{ $category->name }}
                             </h4>
 
-                            <a href="#menu-section" class="text-danger text-decoration-none fw-semibold">
-                                Xem tất cả
-                                <i class="bi bi-arrow-right"></i>
-                            </a>
-
+                            
                         </div>
 
 
