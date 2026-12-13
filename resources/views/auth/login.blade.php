@@ -29,7 +29,7 @@
                 </div>
             @endif
 
-            <form action="{{ route('login.post') }}" method="POST">
+            <form action="{{ secure_url(route('login.post', [], false)) }}" method="POST">
                 @csrf
 
                 <div class="mb-3">
