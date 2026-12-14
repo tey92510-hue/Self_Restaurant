@@ -20,6 +20,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Ép Laravel sử dụng HTTPS khi chạy trên Railway
         if (app()->environment('production')) {
             URL::forceScheme('https');
         }
