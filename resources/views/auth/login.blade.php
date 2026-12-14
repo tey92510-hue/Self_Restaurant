@@ -29,7 +29,7 @@
                 </div>
             @endif
 
-           <form action="{{ route('login.post') }}" method="POST"> }}" method="POST">
+           <form action="{{ route('login.post') }}" method="POST"> 
                 @csrf
 
                 <div class="mb-3">
