@@ -27,8 +27,7 @@ class RoleAccessTest extends TestCase
             'is_active' => true,
         ]);
 
-        $response = $this->actingAs($user)
-            ->get('/admin/dashboard');
+        $response = $this->actingAs($user)->get('/admin/dashboard');
 
         $response->assertForbidden();
     }
@@ -42,8 +41,7 @@ class RoleAccessTest extends TestCase
             'is_active' => true,
         ]);
 
-        $response = $this->actingAs($user)
-            ->get('/admin/dashboard');
+        $response = $this->actingAs($user)->get('/admin/dashboard');
 
         $response->assertForbidden();
     }
@@ -57,9 +55,109 @@ class RoleAccessTest extends TestCase
             'is_active' => true,
         ]);
 
-        $response = $this->actingAs($user)
-            ->get('/admin/dashboard');
+        $response = $this->actingAs($user)->get('/admin/dashboard');
 
         $response->assertOk();
     }
+
+    public function test_staff_can_access_staff_dashboard(): void
+    {
+        $role = Role::create(['name' => 'Staff']);
+
+        $user = User::factory()->create([
+            'role_id' => $role->id,
+            'is_active' => true,
+        ]);
+
+        $response = $this->actingAs($user)->get('/staff/dashboard');
+
+        $response->assertOk();
+    }
+
+    public function test_chef_can_access_chef_dashboard(): void
+    {
+        $role = Role::create(['name' => 'Chef']);
+
+        $user = User::factory()->create([
+            'role_id' => $role->id,
+            'is_active' => true,
+        ]);
+
+        $response = $this->actingAs($user)->get('/chef/dashboard');
+
+        $response->assertOk();
+    }
+
+    public function test_staff_cannot_access_chef_dashboard(): void
+    {
+        $role = Role::create(['name' => 'Staff']);
+
+        $user = User::factory()->create([
+            'role_id' => $role->id,
+            'is_active' => true,
+        ]);
+
+        $response = $this->actingAs($user)->get('/chef/dashboard');
+
+        $response->assertForbidden();
+    }
+
+    public function test_chef_cannot_access_staff_dashboard(): void
+    {
+        $role = Role::create(['name' => 'Chef']);
+
+        $user = User::factory()->create([
+            'role_id' => $role->id,
+            'is_active' => true,
+        ]);
+
+        $response = $this->actingAs($user)->get('/staff/dashboard');
+
+        $response->assertForbidden();
+    }
+
+    public function test_inactive_staff_cannot_access_staff_dashboard(): void
+    {
+        $role = Role::create(['name' => 'Staff']);
+
+        $user = User::factory()->create([
+            'role_id' => $role->id,
+            'is_active' => false,
+        ]);
+
+        $response = $this->actingAs($user)->get('/staff/dashboard');
+
+        $response->assertRedirect(route('login'));
+
+        $this->assertGuest();
+    }
+    public function test_inactive_chef_cannot_access_chef_dashboard(): void
+{
+    $role = Role::create(['name' => 'Chef']);
+
+    $user = User::factory()->create([
+        'role_id' => $role->id,
+        'is_active' => false,
+    ]);
+
+    $response = $this->actingAs($user)->get('/chef/dashboard');
+
+    $response->assertRedirect(route('login'));
+
+    $this->assertGuest();
+}
+public function test_guest_cannot_access_staff_dashboard(): void
+{
+    $response = $this->get('/staff/dashboard');
+
+    $response->assertRedirect(route('login'));
+}
+
+public function test_guest_cannot_access_chef_dashboard(): void
+{
+    $response = $this->get('/chef/dashboard');
+
+    $response->assertRedirect(route('login'));
+}
+
 }
