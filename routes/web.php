@@ -20,7 +20,8 @@ use App\Http\Controllers\Customer\OrderController as CustomerOrderController;
 
 // Chef Controller
 use App\Http\Controllers\Chef\OrderController as ChefOrderController;
-
+use App\Http\Controllers\Staff\OrderController as StaffOrderController;
+use App\Http\Controllers\Staff\RestaurantTableController as StaffRestaurantTableController;
 
 // Trang chủ
 Route::get('/', function () {
@@ -117,17 +118,50 @@ Route::middleware('auth')->group(function () {
         });
 
 
-    // STAFF
-    Route::prefix('staff')
-        ->name('staff.')
-        ->middleware('role:Staff')
-        ->group(function () {
+   
+// STAFF
+Route::prefix('staff')
+    ->name('staff.')
+    ->middleware('role:Staff')
+    ->group(function () {
 
-            Route::get('/dashboard', function () {
-                return view('staff.dashboard');
-            })->name('dashboard');
+        Route::get('/dashboard', function () {
+            return view('staff.dashboard');
+        })->name('dashboard');
 
-        });
+        // Danh sách đơn hàng
+        Route::get('/orders', [
+            StaffOrderController::class,
+            'index'
+        ])->name('orders.index');
+
+        // Xác nhận đã nhận tiền
+        Route::patch('/orders/{order}/confirm-payment', [
+            StaffOrderController::class,
+            'confirmPayment'
+        ])->name('orders.confirm-payment');
+
+        // Danh sách bàn ăn
+        Route::get('/restaurant-tables', [
+            StaffRestaurantTableController::class,
+            'index'
+        ])->name('restaurant-tables.index');
+
+
+        // Chi tiết bàn ăn
+        Route::get('/restaurant-tables/{restaurantTable}', [
+            StaffRestaurantTableController::class,
+            'show'
+        ])->name('restaurant-tables.show');
+
+        // Thông tin tài khoản Staff
+Route::get('/account', function () {
+    $user = auth()->user()->load('role');
+
+    return view('staff.account', compact('user'));
+})->name('account');
+
+    });
 
 
     // CHEF
@@ -194,6 +228,18 @@ Route::post('/menu/{token}/cart/{itemId}/decrease', [
     CartController::class,
     'decrease'
 ])->name('customer.cart.decrease');
+// Customer Payment
+use App\Http\Controllers\Customer\PaymentController;
+
+Route::get('/menu/{token}/orders/{orderId}/payment', [
+    PaymentController::class,
+    'show'
+])->name('customer.payment.show');
+
+Route::post('/menu/{token}/orders/{orderId}/payment', [
+    PaymentController::class,
+    'store'
+])->name('customer.payment.store');
 
 // Thanh toán
 Route::post('/menu/{token}/cart/checkout', [

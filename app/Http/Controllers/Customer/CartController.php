@@ -10,11 +10,17 @@ use App\Models\OrderItem;
 use App\Models\OrderStatusHistory;
 use App\Models\Product;
 use App\Models\QrCode;
+use App\Services\CartCalculator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class CartController extends Controller
 {
+    public function __construct(
+        private CartCalculator $cartCalculator
+    ) {
+    }
+
     // Hiển thị giỏ hàng
     public function index($token)
     {
@@ -28,13 +34,17 @@ class CartController extends Controller
             ->where('status', 'Active')
             ->first();
 
-        $total = 0;
+        // Tính tổng tiền bằng CartCalculator
+        $items = $cart
+            ? $cart->cartItems->map(function ($item) {
+                return [
+                    'unit_price' => (float) $item->unit_price,
+                    'quantity' => (int) $item->quantity,
+                ];
+            })->all()
+            : [];
 
-        if ($cart) {
-            foreach ($cart->cartItems as $item) {
-                $total += $item->unit_price * $item->quantity;
-            }
-        }
+        $total = $this->cartCalculator->calculateTotal($items);
 
         return view('customer.cart.index', compact(
             'qrCode',
@@ -156,7 +166,10 @@ class CartController extends Controller
         if (!$product || !$product->is_available) {
             return redirect()
                 ->route('customer.cart.index', $token)
-                ->with('error', 'Món ' . ($product->name ?? '') . ' đã hết. Bạn không thể tăng số lượng!');
+                ->with(
+                    'error',
+                    'Món ' . ($product->name ?? '') . ' đã hết. Bạn không thể tăng số lượng!'
+                );
         }
 
         $cartItem->increment('quantity');
@@ -165,6 +178,18 @@ class CartController extends Controller
             ->route('customer.cart.index', $token)
             ->with('success', 'Đã tăng số lượng món!');
     }
+
+
+
+
+
+
+
+
+
+
+
+
 
     // Xác nhận đặt hàng
     public function checkout(Request $request, $token)
@@ -212,7 +237,7 @@ class CartController extends Controller
                 ];
             }
 
-            $total = 0;
+            $itemsForCalculation = [];
             $products = [];
 
             // Kiểm tra trạng thái từng sản phẩm
@@ -231,8 +256,16 @@ class CartController extends Controller
 
                 $products[$item->id] = $product;
 
-                $total += $item->unit_price * $item->quantity;
+                $itemsForCalculation[] = [
+                    'unit_price' => (float) $item->unit_price,
+                    'quantity' => (int) $item->quantity,
+                ];
             }
+
+            // Tính tổng tiền bằng CartCalculator
+            $total = $this->cartCalculator->calculateTotal(
+                $itemsForCalculation
+            );
 
             // Tạo đơn hàng
             $order = Order::create([
@@ -270,9 +303,10 @@ class CartController extends Controller
             $lockedCart->cartItems()->delete();
 
             return [
-                'success' => true,
-                'message' => 'Đặt hàng thành công!',
-            ];
+    'success' => true,
+    'message' => 'Đặt hàng thành công!',
+    'order_id' => $order->id,
+];
         });
 
         if (!$result['success']) {
@@ -281,8 +315,11 @@ class CartController extends Controller
                 ->with('error', $result['message']);
         }
 
-        return redirect()
-            ->route('customer.cart.index', $token)
-            ->with('success', 'Đặt hàng thành công! Đơn hàng đang chờ xác nhận.');
-    }
-}
+        
+           return redirect()
+    ->route('customer.payment.show', [
+        'token' => $token,
+        'orderId' => $result['order_id'],
+    ])
+    ->with('success', 'Đặt hàng thành công! Vui lòng chọn phương thức thanh toán.');
+}}

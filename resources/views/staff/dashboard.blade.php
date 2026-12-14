@@ -32,34 +32,50 @@
 
     <div class="row g-3 mt-3">
         <div class="col-md-4">
-            <div class="card border-0 shadow-sm">
-                <div class="card-body">
-                    <i class="bi bi-receipt fs-2 text-primary"></i>
-                    <h5 class="mt-3">Đơn hàng</h5>
-                    <p class="text-muted mb-0">Theo dõi và xác nhận đơn hàng.</p>
-                </div>
+    <a href="{{ route('staff.orders.index') }}" class="text-decoration-none">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <i class="bi bi-receipt fs-2 text-primary"></i>
+                <h5 class="mt-3 text-dark">Đơn hàng</h5>
+                <p class="text-muted mb-0">
+                    Theo dõi đơn hàng và xác nhận thanh toán.
+                </p>
             </div>
         </div>
+    </a>
+</div>
 
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm">
-                <div class="card-body">
-                    <i class="bi bi-grid fs-2 text-success"></i>
-                    <h5 class="mt-3">Bàn ăn</h5>
-                    <p class="text-muted mb-0">Theo dõi tình trạng bàn ăn.</p>
-                </div>
+        
+<div class="col-md-4">
+    <a href="{{ route('staff.restaurant-tables.index') }}" class="text-decoration-none">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <i class="bi bi-grid fs-2 text-success"></i>
+                <h5 class="mt-3 text-dark">Bàn ăn</h5>
+                <p class="text-muted mb-0">
+                    Theo dõi tình trạng bàn ăn.
+                </p>
             </div>
         </div>
+    </a>
+</div>
 
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm">
-                <div class="card-body">
-                    <i class="bi bi-person-circle fs-2 text-warning"></i>
-                    <h5 class="mt-3">Tài khoản</h5>
-                    <p class="text-muted mb-0">Thông tin nhân viên.</p>
-                </div>
+
+        
+<div class="col-md-4">
+    <a href="{{ route('staff.account') }}" class="text-decoration-none">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <i class="bi bi-person-circle fs-2 text-warning"></i>
+                <h5 class="mt-3 text-dark">Tài khoản</h5>
+                <p class="text-muted mb-0">
+                    Xem thông tin cá nhân và trạng thái tài khoản.
+                </p>
             </div>
         </div>
+    </a>
+</div>
+
     </div>
 </div>
 

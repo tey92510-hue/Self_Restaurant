@@ -13,6 +13,9 @@ class Order extends Model
         'order_code',
         'status',
         'total_amount',
+        'payment_method',
+        'payment_status',
+        'paid_at',
         'notes',
     ];
 
@@ -20,6 +23,7 @@ class Order extends Model
     {
         return [
             'total_amount' => 'decimal:2',
+            'paid_at' => 'datetime',
         ];
     }
 
